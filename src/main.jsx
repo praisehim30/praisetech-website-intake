@@ -59,7 +59,7 @@ function formatProjectReport(p){
     'Goals: '+((p.goals||[]).join(', ')||'Not specified'),
     'Audience: '+(p.audience||'Not specified'),
     'Objective: '+(p.objective||p.customDescription||'Not specified'),
-    'Type-specific answers: '+Object.entries(p.typeAnswers||{}).map(([k,v])=>'Question '+(Number(k)+1)+': '+(Array.isArray(v)?v.join(', '):v)).join(' | '),
+    'Type-specific answers: '+Object.entries(p.typeAnswers||{}).map(([k,v])=>((details[p.websiteType]?.prompts?.[Number(k)]||('Question '+(Number(k)+1)))+': '+(Array.isArray(v)?v.join(', '):v))).join(' | '),
     'Reference links: '+(p.referenceLinks||'Not provided'),
     '', 'PAGES & FEATURES',
     'Pages: '+((p.pages||[]).join(', ')||'Not specified'),
