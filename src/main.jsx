@@ -89,7 +89,7 @@ function formatProjectReport(p){
     'Submitted: '+(p.submittedAt||new Date().toISOString()),
     '', 'This report was generated from the client’s submitted project requirements.'
   ];
-  return lines.join('\\n');
+  return lines.join('\n');
 }
 
 function App(){
