@@ -106,10 +106,17 @@ function App(){
     const payload={...data,websiteTypeLabel:config?.label||type,typePrompts:config?.prompts||[],selectedFeatures,submittedAt:new Date().toISOString()};
     const body=new URLSearchParams(); body.set('form-name','website-project-request');body.set('client_name',data.fullName||'');body.set('email',data.email||'');body.set('phone',data.phone||'');body.set('business_name',data.businessName||'');body.set('website_type',config?.label||type);body.set('project_report',formatProjectReport(payload));
     try {
-      const emailResponse=await fetch('/.netlify/functions/send-project-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload})});
-      if(!emailResponse.ok){const result=await emailResponse.json().catch(()=>({}));throw new Error(result.error||'Email notification could not be sent.');}
-      // Keep a copy in Netlify Forms as a backup record. Netlify Forms submissions are free on credit-based plans.
-      try { await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()}); } catch (backupError) { console.warn('Netlify backup submission was unavailable:', backupError); }
+      // Netlify Forms remains the primary intake route while Resend is optional.
+      // This lets clients submit successfully even when no verified sending domain is configured.
+      const formResponse=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+      if(!formResponse.ok) throw new Error('The project request could not be saved.');
+      // If Resend is configured, send the branded HTML email as an enhancement.
+      // If it is not configured yet, the Netlify notification still delivers the readable report.
+      try {
+        await fetch('/.netlify/functions/send-project-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload})});
+      } catch (emailError) {
+        console.warn('Branded email unavailable; Netlify form notification remains active:', emailError);
+      }
       setSubmitted(true);
     }
     catch(err){setError('We could not submit your request. Please check your connection or contact Praisetech directly.');}
