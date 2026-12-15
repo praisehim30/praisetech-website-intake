@@ -103,9 +103,15 @@ function App(){
   const next=()=>{setError(''); if(step===0 && (!data.fullName || !data.email || !data.phone)){setError('Please provide your name, email address and phone number.');return;} if(step===1 && !type){setError('Please select the website type that best describes your project.');return;} setStep(s=>Math.min(4,s+1));window.scrollTo({top:0,behavior:'smooth'});};
   const back=()=>{setError('');setStep(s=>Math.max(0,s-1));window.scrollTo({top:0,behavior:'smooth'});};
   async function submit(e){e.preventDefault();setSending(true);setError('');
-    const payload={...data,websiteTypeLabel:config?.label||type,selectedFeatures,submittedAt:new Date().toISOString()};
+    const payload={...data,websiteTypeLabel:config?.label||type,typePrompts:config?.prompts||[],selectedFeatures,submittedAt:new Date().toISOString()};
     const body=new URLSearchParams(); body.set('form-name','website-project-request');body.set('client_name',data.fullName||'');body.set('email',data.email||'');body.set('phone',data.phone||'');body.set('business_name',data.businessName||'');body.set('website_type',config?.label||type);body.set('project_report',formatProjectReport(payload));
-    try { const response=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()}); if(!response.ok) throw new Error('Submission could not be completed.');setSubmitted(true); }
+    try {
+      const emailResponse=await fetch('/.netlify/functions/send-project-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload})});
+      if(!emailResponse.ok){const result=await emailResponse.json().catch(()=>({}));throw new Error(result.error||'Email notification could not be sent.');}
+      // Keep a copy in Netlify Forms as a backup record. Netlify Forms submissions are free on credit-based plans.
+      await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+      setSubmitted(true);
+    }
     catch(err){setError('We could not submit your request. Please check your connection or contact Praisetech directly.');}
     finally{setSending(false);}
   }
