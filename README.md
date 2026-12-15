@@ -25,7 +25,7 @@ npm run build
 6. In Netlify, open **Forms** and confirm that `website-project-request` is detected. Configure email notifications under the form's notification settings.
 7. After changing the hidden form fields, trigger a new deploy so Netlify can detect the updated form.
 
-The form submits the complete answers as JSON in the `requirements_json` field. Netlify Forms stores the submission; configure notifications to receive new enquiries by email.
+The form submits a structured, human-readable project report in the `project_report` field. Netlify Forms stores the submission; configure email notifications for `website-project-request` in Netlify so the team receives each enquiry. The report is organised into clear sections (client details, project overview, pages and features, content and design, domain and delivery, and quotation status), rather than exposing raw application data.
 
 ## Use with Lovable
 
@@ -33,6 +33,6 @@ You can import the GitHub repository into Lovable or use the project as a code r
 
 ## Notes
 
-- The displayed ₦150,000 is a starting price, not an automatically calculated quote.
-- The final quote should be prepared after reviewing the submitted scope.
+- No prices or package amounts are displayed in the client intake form.
+- Praisetech reviews each submission and prepares a quotation separately.
 - This starter does not collect file uploads or process payments.
