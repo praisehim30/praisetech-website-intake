@@ -109,7 +109,7 @@ function App(){
       const emailResponse=await fetch('/.netlify/functions/send-project-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload})});
       if(!emailResponse.ok){const result=await emailResponse.json().catch(()=>({}));throw new Error(result.error||'Email notification could not be sent.');}
       // Keep a copy in Netlify Forms as a backup record. Netlify Forms submissions are free on credit-based plans.
-      await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+      try { await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()}); } catch (backupError) { console.warn('Netlify backup submission was unavailable:', backupError); }
       setSubmitted(true);
     }
     catch(err){setError('We could not submit your request. Please check your connection or contact Praisetech directly.');}
