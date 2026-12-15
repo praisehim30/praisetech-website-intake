@@ -22,10 +22,23 @@ npm run build
 3. Build command: `npm run build`
 4. Publish directory: `dist`
 5. Deploy. Netlify Forms detects the hidden `website-project-request` form in `index.html` during the build.
-6. In Netlify, open **Forms** and confirm that `website-project-request` is detected. Configure email notifications under the form's notification settings.
-7. After changing the hidden form fields, trigger a new deploy so Netlify can detect the updated form.
+6. In Netlify, open **Forms** and confirm that `website-project-request` is detected. Form submissions remain stored in Netlify as a backup record.
+7. Add the Resend environment variables listed below in **Site configuration → Environment variables**.
+8. Redeploy the site after adding the variables and function.
+9. Disable the old Netlify form email notification to avoid duplicate plain-text emails. Resend will send the branded notification instead.
 
-The form submits a structured, human-readable project report in the `project_report` field. Netlify Forms stores the submission; configure email notifications for `website-project-request` in Netlify so the team receives each enquiry. The report is organised into clear sections (client details, project overview, pages and features, content and design, domain and delivery, and quotation status), rather than exposing raw application data.
+### Configure Resend email
+
+1. Create a free account at [Resend](https://resend.com/).
+2. Add and verify a domain you control in Resend. Use an address on that verified domain as the sender.
+3. Create a Resend API key.
+4. In Netlify, add these environment variables (do not put secrets in frontend code):
+   - `RESEND_API_KEY` — your Resend API key.
+   - `PRAISETECH_FROM_EMAIL` — sender in the format `Praisetech Creative Hub <website@your-verified-domain.com>`.
+   - `PRAISETECH_NOTIFICATION_EMAIL` — the inbox that should receive project enquiries.
+5. Redeploy, then submit a test request.
+
+The Netlify Function sends the formatted HTML project report through Resend. The client email is set as the reply-to address, so you can reply directly to the enquiry. Netlify Forms still stores a backup submission. The function is invoked only when a client submits the form.
 
 ## Use with Lovable
 
